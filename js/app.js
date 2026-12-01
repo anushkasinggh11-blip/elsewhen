@@ -1,3 +1,4 @@
+import { applyPreferences, getPreferences, savePreferences, settingsView } from "./settings.js";
 import { capsulesView } from "./capsules.js";
 import { compareView } from "./compare.js";
 import { forgottenView } from "./forgotten.js";
@@ -23,10 +24,11 @@ const pages = {
   forgotten: forgottenView,
   compare: compareView,
   capsules: capsulesView,
+  settings: settingsView,
   archived: ctx => archiveView(ctx, "archived"),
   favorites: ctx => archiveView(ctx, "favorites"),
 };
-const items = [["overview", "Overview"], ["memories", "All Memories"], ["timeline", "Timeline"], ["graph", "Constellations"], ["trails", "Memory Trails"], ["forgotten", "Forgotten Drawer"], ["capsules", "Future Capsules"], ["favorites", "Favorites"]];
+const items = [["overview", "Overview"], ["memories", "All Memories"], ["timeline", "Timeline"], ["graph", "Constellations"], ["trails", "Memory Trails"], ["forgotten", "Forgotten Drawer"], ["capsules", "Future Capsules"], ["favorites", "Favorites"], ["settings", "Settings"]];
 const objectURLs = [];
 let memories = [];
 let capsules = [];
@@ -63,6 +65,7 @@ const ctx = {
   perform,
   render,
   notify: message,
+  reload: loadArchive,
   images: getImages,
   imageURL(blob) {
     const url = URL.createObjectURL(blob);
@@ -104,9 +107,20 @@ function showRoute() {
   if (memory) perform(null, () => ctx.save({ ...memory, lastViewedAt: Date.now() }));
 }
 
+async function loadArchive() {
+  [memories, capsules] = await Promise.all([getMemories(), getCapsules()]);
+}
+
+const toggle = document.querySelector("#sidebar-toggle");
+toggle.addEventListener("click", () => perform(toggle, () => {
+  const preferences = getPreferences();
+  savePreferences({ ...preferences, collapsed: !preferences.collapsed });
+}));
+
 async function start() {
   try {
-    [memories, capsules] = await Promise.all([getMemories(), getCapsules()]);
+    applyPreferences(getPreferences());
+    await loadArchive();
     window.addEventListener("hashchange", showRoute);
     showRoute();
   } catch (error) {

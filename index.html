@@ -9,10 +9,13 @@
 <body>
   <header class="bar">
     <a class="brand" href="#overview">Elsewhen</a>
-    <a class="button primary" href="#capture">New memory</a>
+    <div class="row">
+      <button id="sidebar-toggle" type="button" aria-controls="sidebar">Hide menu</button>
+      <a class="button primary" href="#capture">New memory</a>
+    </div>
   </header>
   <div class="layout">
-    <aside><nav id="nav" aria-label="Archive"></nav></aside>
+    <aside id="sidebar"><nav id="nav" aria-label="Archive"></nav></aside>
     <main id="view" tabindex="-1"></main>
   </div>
   <p class="status" id="status" role="status" hidden></p>

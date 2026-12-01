@@ -34,7 +34,7 @@ async function transaction(stores, mode, queue) {
     tx.onabort = () => reject(tx.error || new Error("The archive transaction was cancelled."));
     try {
       const request = queue(tx);
-      tx.oncomplete = () => resolve(request?.result);
+      tx.oncomplete = () => resolve(typeof request === "function" ? request() : request?.result);
     } catch (error) {
       tx.abort();
       reject(error);
@@ -77,4 +77,49 @@ export function getCapsules() {
 
 export function saveCapsule(capsule) {
   return transaction(["capsules"], "readwrite", tx => tx.objectStore("capsules").put(capsule));
+}
+
+
+export function snapshot() {
+  return transaction(["memories", "capsules", "images"], "readonly", tx => {
+    const memories = tx.objectStore("memories").getAll();
+    const capsules = tx.objectStore("capsules").getAll();
+    const images = tx.objectStore("images").getAll();
+    return () => ({ memories: memories.result, capsules: capsules.result, images: images.result });
+  });
+}
+
+export function mergeSnapshot(data) {
+  return transaction(["memories", "capsules", "images"], "readwrite", tx => {
+    const memoryStore = tx.objectStore("memories");
+    const capsuleStore = tx.objectStore("capsules");
+    const imageStore = tx.objectStore("images");
+    const counts = { memories: 0, capsules: 0, skipped: 0 };
+    const byMemory = new Map(data.images.map(row => [row.memoryId, row]));
+
+    for (const memory of data.memories) {
+      const lookup = memoryStore.getKey(memory.id);
+      lookup.onsuccess = () => {
+        if (lookup.result !== undefined) {
+          counts.skipped++;
+          return;
+        }
+        memoryStore.add(memory);
+        if (byMemory.has(memory.id)) imageStore.add(byMemory.get(memory.id));
+        counts.memories++;
+      };
+    }
+    for (const capsule of data.capsules) {
+      const lookup = capsuleStore.getKey(capsule.id);
+      lookup.onsuccess = () => {
+        if (lookup.result !== undefined) {
+          counts.skipped++;
+          return;
+        }
+        capsuleStore.add(capsule);
+        counts.capsules++;
+      };
+    }
+    return () => counts;
+  });
 }
