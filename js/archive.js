@@ -145,7 +145,7 @@ export function detailView(ctx, id) {
         ctx.render();
       }, ctx),
       action("Duplicate", async () => {
-        const copy = { ...memory, id: crypto.randomUUID(), createdAt: Date.now(), lastViewedAt: 0,
+        const copy = { ...memory, id: crypto.randomUUID(), createdAt: Date.now(), lastViewedAt: 0, lastSurfacedAt: 0, dismissedAt: 0,
           title: memory.title.slice(0, 113) + " (copy)", archived: false };
         await ctx.save(copy, await ctx.images(id));
         ctx.go("memory/" + encodeURIComponent(copy.id));
