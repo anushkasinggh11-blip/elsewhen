@@ -110,7 +110,10 @@ export function archiveView(ctx, mode = "all") {
   for (const control of [category, tag, after, before]) control.addEventListener("change", update);
   update();
   return el("section", {}, el("h1", {}, archived ? "Archived Memories" : favorites ? "Favorites" : "All Memories"),
-    link(archived ? "All Memories" : "View archive", archived ? "#memories" : "#archived"),
+    el("div", { class: "row" },
+      link(archived ? "All Memories" : "View archive", archived ? "#memories" : "#archived"),
+      !archived && link("Then vs Now", "#compare")
+    ),
     el("div", { class: "filter-bar" },
       field("Search memories", query), field("Category filter", category), field("Tag filter", tag),
       field("From date", after), field("To date", before)

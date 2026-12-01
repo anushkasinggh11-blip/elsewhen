@@ -88,3 +88,8 @@ h3 { font-size: 1rem; margin: 1.05rem 0 .25rem; }
 .graph-node circle { fill: var(--panel); stroke: var(--accent); stroke-width: 3; }
 .graph-node.selected circle { fill: var(--accent); }
 .graph-node text { fill: var(--text); font-size: 13px; }
+
+.comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.comparison > section { border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.comparison del { color: var(--muted); text-decoration-thickness: 2px; }
+@media (max-width: 600px) { .comparison { grid-template-columns: 1fr; } }
