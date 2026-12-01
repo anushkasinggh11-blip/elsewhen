@@ -57,7 +57,7 @@ export function compareView(ctx) {
     const tags = then.tags.filter(tag => now.tags.some(other => lower(other) === lower(tag)));
     output.replaceChildren(
       el("p", {}, "Shared tags: " + (tags.join(", ") || "None")),
-      el("p", { class: "meta" }, "Crossed-out words appear only on the earlier side. Highlighted words appear only on the later side."),
+      el("p", { class: "meta" }, "Crossed-out words occur more often in the earlier entry. Highlighted words occur more often in the later one."),
       el("div", { class: "comparison" }, comparisonCard("Then", then, now, true), comparisonCard("Now", now, then, false))
     );
   }

@@ -1,3 +1,4 @@
+import { overviewView } from "./overview.js";
 import { applyPreferences, getPreferences, savePreferences, settingsView } from "./settings.js";
 import { capsulesView } from "./capsules.js";
 import { compareView } from "./compare.js";
@@ -7,7 +8,7 @@ import { graphView } from "./graph.js";
 import { timelineView } from "./timeline.js";
 import { getMemories, saveMemory, getImages, deleteMemory, getCapsules, saveCapsule } from "./database.js";
 import { link } from "./ui.js";
-import { captureView, archiveView, overviewView, detailView } from "./archive.js";
+import { captureView, archiveView, detailView } from "./archive.js";
 
 const nav = document.querySelector("#nav");
 const view = document.querySelector("#view");

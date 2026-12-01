@@ -3,7 +3,7 @@ import { lower, search, tagsOf } from "./search.js";
 import { memoryList, memoryLink } from "./archive.js";
 import { dateLabel, el, empty, field, input, select } from "./ui.js";
 
-function popularTags(memories) {
+export function popularTags(memories) {
   const counts = new Map();
   for (const memory of memories) {
     for (const tag of memory.tags) {

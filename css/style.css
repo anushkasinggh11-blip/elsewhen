@@ -107,3 +107,14 @@ h3 { font-size: 1rem; margin: 1.05rem 0 .25rem; }
 :root[data-sidebar="collapsed"] .layout { grid-template-columns: minmax(0, 1fr); }
 :root[data-sidebar="collapsed"] #sidebar { display: none; }
 input[type="file"] { max-width: 100%; }
+
+.overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem 1.5rem; margin-top: 1.1rem; }
+.overview-grid > section { min-width: 0; border-top: 1px solid var(--line); padding-bottom: .65rem; overflow-wrap: anywhere; }
+.overview-grid > section h2 { margin-top: .85rem; }
+#status { overflow-wrap: anywhere; }
+@media (max-width: 560px) { .overview-grid { grid-template-columns: 1fr; } }
+main[tabindex="-1"]:focus { outline: none; }
+@media (max-width: 650px) {
+  nav { flex-wrap: wrap; overflow: visible; }
+  nav a { font-size: .87rem; padding: .38rem .48rem; }
+}
