@@ -1,3 +1,4 @@
+import { getMemories, saveMemory } from "./database.js";
 import { link } from "./ui.js";
 import { captureView, archiveView, overviewView } from "./archive.js";
 
@@ -37,7 +38,10 @@ const ctx = {
   get memories() { return memories; },
   go,
   perform,
-  async save(memory) { memories.push(memory); },
+  async save(memory) {
+    await saveMemory(memory);
+    memories.push(memory);
+  },
 };
 
 function render() {
@@ -52,5 +56,14 @@ function render() {
   view.focus({ preventScroll: true });
 }
 
-window.addEventListener("hashchange", render);
-render();
+async function start() {
+  try {
+    memories = await getMemories();
+    window.addEventListener("hashchange", render);
+    render();
+  } catch (error) {
+    message(error.message || "The archive could not be opened.");
+  }
+}
+
+start();
