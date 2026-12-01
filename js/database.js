@@ -3,8 +3,11 @@ let connection;
 function openDatabase() {
   if (!connection) {
     connection = new Promise((resolve, reject) => {
-      const request = indexedDB.open("elsewhen", 1);
-      request.onupgradeneeded = () => request.result.createObjectStore("memories", { keyPath: "id" });
+      const request = indexedDB.open("elsewhen", 2);
+      request.onupgradeneeded = event => {
+        if (event.oldVersion < 1) request.result.createObjectStore("memories", { keyPath: "id" });
+        if (event.oldVersion < 2) request.result.createObjectStore("images", { keyPath: "memoryId" });
+      };
       request.onerror = () => reject(request.error);
       request.onblocked = () => reject(new Error("Close the other Elsewhen tabs and reload."));
       request.onsuccess = () => {
@@ -42,6 +45,26 @@ export function getMemories() {
   return transaction(["memories"], "readonly", tx => tx.objectStore("memories").getAll());
 }
 
-export function saveMemory(memory) {
-  return transaction(["memories"], "readwrite", tx => tx.objectStore("memories").put(memory));
+export function saveMemory(memory, images) {
+  const stores = images === undefined ? ["memories"] : ["memories", "images"];
+  return transaction(stores, "readwrite", tx => {
+    if (images !== undefined) {
+      const store = tx.objectStore("images");
+      if (images.length) store.put({ memoryId: memory.id, files: images });
+      else store.delete(memory.id);
+    }
+    return tx.objectStore("memories").put(memory);
+  });
+}
+
+export async function getImages(id) {
+  const row = await transaction(["images"], "readonly", tx => tx.objectStore("images").get(id));
+  return row?.files || [];
+}
+
+export function deleteMemory(id) {
+  return transaction(["memories", "images"], "readwrite", tx => {
+    tx.objectStore("images").delete(id);
+    return tx.objectStore("memories").delete(id);
+  });
 }

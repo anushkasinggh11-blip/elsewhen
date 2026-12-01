@@ -42,3 +42,9 @@ export function today() {
 export function empty(message) {
   return el("p", { class: "empty" }, message);
 }
+
+export function action(label, run, ctx, attrs = {}) {
+  const button = el("button", { type: "button", ...attrs }, label);
+  button.addEventListener("click", () => ctx.perform(button, run));
+  return button;
+}
