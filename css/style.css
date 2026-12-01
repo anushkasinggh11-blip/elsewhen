@@ -77,3 +77,6 @@ button:disabled { cursor: wait; opacity: .65; }
 .gallery img { max-width: min(100%, 14rem); max-height: 11rem; object-fit: contain; border: 1px solid var(--line); }
 .filter-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .7rem; margin: 1rem 0; max-width: 50rem; }
 mark { background: var(--accent); color: var(--accent-ink); padding: 0 .08rem; }
+h3 { font-size: 1rem; margin: 1.05rem 0 .25rem; }
+.timeline-items { border-left: 1px solid var(--line); padding-left: .85rem; }
+.milestone { font-size: .82rem; color: var(--accent); margin-left: .6rem; }
