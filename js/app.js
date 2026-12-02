@@ -1,20 +1,16 @@
+import { getMemories, saveMemory } from "./database.js";
 import { link } from "./ui.js";
 import { captureView, archiveView, overviewView } from "./archive.js";
 
 const nav = document.querySelector("#nav");
 const view = document.querySelector("#view");
 const status = document.querySelector("#status");
-
 const pages = {
     overview: overviewView,
     memories: archiveView,
     capture: captureView,
 };
-const items = [
-    ["overview", "Overview"],
-    ["memories", "All Memories"]
-];
-
+const items = [["overview", "Overview"], ["memories", "All Memories"]];
 let memories = [];
 
 function go(route) {
@@ -42,13 +38,15 @@ const ctx = {
     get memories() { return memories; },
     go,
     perform,
-    async save(memory) { memories.push(memory); },
+    async save(memory) {
+       await saveMemory(memory);
+       memories.push(memory);
+    },
 };
 
 function render() {
     const key = location.hash.slice(1);
     const route = Object.hasOwn(pages, key) ? key : "overview";
-
     nav.replaceChildren(...items.map(([id, label]) => {
        const item = link(label, "#" + id);
        if (id === route) item.setAttribute("aria-current", "page");
@@ -58,5 +56,14 @@ function render() {
     view.focus({ preventScroll: true });
 }
 
-window.addEventListener("hashchange", render);
-render();
+async function start() {
+    try {
+       memories = await getMemories();
+       window.addEventListener("hashchange", render);
+       render();
+    } catch (error) {
+       message(error.message || "The archive could not be opened.");
+    }
+}
+
+start();
