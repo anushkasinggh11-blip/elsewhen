@@ -1,9 +1,10 @@
 import {
-    categoryOptions,
-    makeMemory,
-    byEventDate,
-    checkImages
-} from "./memory.js";
+    filtersFor,
+    highlights,
+    queryTerms,
+    search
+} from "./search.js";
+import { categoryOptions, makeMemory, checkImages } from "./memory.js";
 import {
     el,
     field,
@@ -78,12 +79,20 @@ export function captureView(ctx, id) {
     return el("section", {}, el("h1", {}, old ? "Edit memory" : "New memory"), form);
 }
 
-export function memoryList(memories) {
+export function memoryList(memories, terms = []) {
     if (!memories.length) return empty("No memories here.");
     return el("ul", { class: "items" }, memories.map(memory => el("li", {},
-       memoryLink(memory),
-       el("p", { class: "meta" }, [dateLabel(memory.date), memory.category, ...memory.tags].join(" · "))
+       el("a", { href: "#memory/" + encodeURIComponent(memory.id) }, highlights(memory.title, terms)),
+       el("p", { class: "meta" }, highlights([dateLabel(memory.date), memory.category, ...memory.tags,
+         ...(memory.people || []), memory.location].filter(Boolean).join(" · "), terms)),
+       terms.length ? el("p", {}, highlights(excerpt(memory.description, terms), terms)) : null
     )));
+}
+
+function excerpt(text, terms) {
+    const positions = terms.map(term => text.toLowerCase().indexOf(term)).filter(index => index >= 0);
+    const start = Math.max(0, (positions.length ? Math.min(...positions) : 0) - 35);
+    return (start ? "…" : "") + text.slice(start, start + 170) + (text.length > start + 170 ? "…" : "");
 }
 
 export function archiveView(ctx, mode = "all") {
@@ -91,9 +100,36 @@ export function archiveView(ctx, mode = "all") {
     const favorites = mode === "favorites";
     const memories = ctx.memories.filter(memory =>
        Boolean(memory.archived) === archived && (!favorites || memory.favorite));
+    const query = input("query", { type: "search", placeholder: "Title, tag, person or place", maxlength: 160 });
+    const { category, tag } = filtersFor(memories);
+    const after = input("after", { type: "date" });
+    const before = input("before", { type: "date" });
+    const results = el("div", { "aria-live": "polite" });
+    let timer;
+
+    function update() {
+       if (after.value && before.value && after.value > before.value) {
+         results.replaceChildren(empty("The end date must come after the start date."));
+         return;
+       }
+       const terms = queryTerms(query.value);
+       const filtered = search(memories, query.value,
+         { category: category.value, tag: tag.value, after: after.value, before: before.value });
+       results.replaceChildren(el("p", { class: "meta" }, filtered.length + " found"),
+         memoryList(filtered, terms));
+    }
+    query.addEventListener("input", () => {
+       clearTimeout(timer);
+       timer = setTimeout(update, 170);
+    });
+    for (const control of [category, tag, after, before]) control.addEventListener("change", update);
+    update();
     return el("section", {}, el("h1", {}, archived ? "Archived Memories" : favorites ? "Favorites" : "All Memories"),
        link(archived ? "All Memories" : "View archive", archived ? "#memories" : "#archived"),
-       memoryList(byEventDate(memories)));
+       el("div", { class: "filter-bar" },
+         field("Search memories", query), field("Category filter", category), field("Tag filter", tag),
+         field("From date", after), field("To date", before)
+       ), results);
 }
 
 export function detailView(ctx, id) {
