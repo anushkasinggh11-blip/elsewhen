@@ -212,3 +212,17 @@ h3 { font-size: 1rem; margin: 1.05rem 0 .25rem; }
     text-decoration-thickness: 2px;
 }
 @media (max-width: 600px) { .comparison { grid-template-columns: 1fr; } }
+
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f7f7f4;
+    --panel: #fff;
+    --text: #202620;
+    --muted: #4d584d;
+    --line: #bdc8bd;
+    --accent: #205b34;
+    --accent-ink: #fff;
+}
+:root[data-sidebar="collapsed"] .layout { grid-template-columns: minmax(0, 1fr); }
+:root[data-sidebar="collapsed"] #sidebar { display: none; }
+input[type="file"] { max-width: 100%; }
