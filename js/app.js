@@ -1,3 +1,4 @@
+import { capsulesView } from "./capsules.js";
 import { compareView } from "./compare.js";
 import { forgottenView } from "./forgotten.js";
 import { trailsView } from "./trails.js";
@@ -7,7 +8,9 @@ import {
     getMemories,
     saveMemory,
     getImages,
-    deleteMemory
+    deleteMemory,
+    getCapsules,
+    saveCapsule
 } from "./database.js";
 import { link } from "./ui.js";
 import {
@@ -31,12 +34,14 @@ const pages = {
     trails: trailsView,
     forgotten: forgottenView,
     compare: compareView,
+    capsules: capsulesView,
     archived: ctx => archiveView(ctx, "archived"),
     favorites: ctx => archiveView(ctx, "favorites"),
 };
-const items = [["overview", "Overview"], ["memories", "All Memories"], ["timeline", "Timeline"], ["graph", "Constellations"], ["trails", "Memory Trails"], ["forgotten", "Forgotten Drawer"], ["favorites", "Favorites"]];
+const items = [["overview", "Overview"], ["memories", "All Memories"], ["timeline", "Timeline"], ["graph", "Constellations"], ["trails", "Memory Trails"], ["forgotten", "Forgotten Drawer"], ["capsules", "Future Capsules"], ["favorites", "Favorites"]];
 const objectURLs = [];
 let memories = [];
+let capsules = [];
 
 function go(route) {
     location.hash = route;
@@ -61,6 +66,11 @@ async function perform(button, work) {
 
 const ctx = {
     get memories() { return memories; },
+    get capsules() { return capsules; },
+    async saveCapsule(capsule) {
+       await saveCapsule(capsule);
+       capsules.push(capsule);
+    },
     go,
     perform,
     render,
@@ -108,7 +118,7 @@ function showRoute() {
 
 async function start() {
     try {
-       memories = await getMemories();
+       [memories, capsules] = await Promise.all([getMemories(), getCapsules()]);
        window.addEventListener("hashchange", showRoute);
        showRoute();
     } catch (error) {

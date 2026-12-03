@@ -3,10 +3,11 @@ let connection;
 function openDatabase() {
     if (!connection) {
        connection = new Promise((resolve, reject) => {
-         const request = indexedDB.open("elsewhen", 2);
+         const request = indexedDB.open("elsewhen", 3);
          request.onupgradeneeded = event => {
            if (event.oldVersion < 1) request.result.createObjectStore("memories", { keyPath: "id" });
            if (event.oldVersion < 2) request.result.createObjectStore("images", { keyPath: "memoryId" });
+           if (event.oldVersion < 3) request.result.createObjectStore("capsules", { keyPath: "id" });
          };
          request.onerror = () => reject(request.error);
          request.onblocked = () => reject(new Error("Close the other Elsewhen tabs and reload."));
@@ -67,4 +68,13 @@ export function deleteMemory(id) {
        tx.objectStore("images").delete(id);
        return tx.objectStore("memories").delete(id);
     });
+}
+
+
+export function getCapsules() {
+    return transaction(["capsules"], "readonly", tx => tx.objectStore("capsules").getAll());
+}
+
+export function saveCapsule(capsule) {
+    return transaction(["capsules"], "readwrite", tx => tx.objectStore("capsules").put(capsule));
 }
