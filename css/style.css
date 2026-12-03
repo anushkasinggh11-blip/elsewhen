@@ -175,3 +175,25 @@ h3 { font-size: 1rem; margin: 1.05rem 0 .25rem; }
     color: var(--accent);
     margin-left: .6rem;
 }
+
+.constellation {
+    display: block;
+    width: 100%;
+    max-width: 45rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+}
+.graph-edge { stroke: var(--line); stroke-width: 1.6; }
+.selected-edge {
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    opacity: .68;
+}
+.graph-node { cursor: pointer; }
+.graph-node circle {
+    fill: var(--panel);
+    stroke: var(--accent);
+    stroke-width: 3;
+}
+.graph-node.selected circle { fill: var(--accent); }
+.graph-node text { fill: var(--text); font-size: 13px; }
