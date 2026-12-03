@@ -1,3 +1,4 @@
+import { trailsView } from "./trails.js";
 import { graphView } from "./graph.js";
 import { timelineView } from "./timeline.js";
 import {
@@ -25,10 +26,11 @@ const pages = {
     memory: detailView,
     timeline: timelineView,
     graph: graphView,
+    trails: trailsView,
     archived: ctx => archiveView(ctx, "archived"),
     favorites: ctx => archiveView(ctx, "favorites"),
 };
-const items = [["overview", "Overview"], ["memories", "All Memories"], ["timeline", "Timeline"], ["graph", "Constellations"], ["favorites", "Favorites"]];
+const items = [["overview", "Overview"], ["memories", "All Memories"], ["timeline", "Timeline"], ["graph", "Constellations"], ["trails", "Memory Trails"], ["favorites", "Favorites"]];
 const objectURLs = [];
 let memories = [];
 
