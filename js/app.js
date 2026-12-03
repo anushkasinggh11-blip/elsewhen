@@ -1,3 +1,4 @@
+import { compareView } from "./compare.js";
 import { forgottenView } from "./forgotten.js";
 import { trailsView } from "./trails.js";
 import { graphView } from "./graph.js";
@@ -29,6 +30,7 @@ const pages = {
     graph: graphView,
     trails: trailsView,
     forgotten: forgottenView,
+    compare: compareView,
     archived: ctx => archiveView(ctx, "archived"),
     favorites: ctx => archiveView(ctx, "favorites"),
 };
