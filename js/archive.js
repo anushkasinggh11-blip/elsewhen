@@ -179,12 +179,3 @@ export function detailView(ctx, id) {
          }, ctx))
     );
 }
-
-export function overviewView(ctx) {
-    const active = ctx.memories.filter(memory => !memory.archived);
-    return el("section", {}, el("h1", {}, "Overview"),
-       el("p", { class: "meta" }, active.length + " memories"),
-       link("Quick capture", "#capture", "button"),
-       el("h2", {}, "Recent memories"),
-       memoryList([...active].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5)));
-}

@@ -10,7 +10,7 @@ import {
     select
 } from "./ui.js";
 
-function popularTags(memories) {
+export function popularTags(memories) {
     const counts = new Map();
     for (const memory of memories) {
        for (const tag of memory.tags) {

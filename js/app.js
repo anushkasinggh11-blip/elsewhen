@@ -1,3 +1,4 @@
+import { overviewView } from "./overview.js";
 import {
     applyPreferences,
     getPreferences,
@@ -19,12 +20,7 @@ import {
     saveCapsule
 } from "./database.js";
 import { link } from "./ui.js";
-import {
-    captureView,
-    archiveView,
-    overviewView,
-    detailView
-} from "./archive.js";
+import { captureView, archiveView, detailView } from "./archive.js";
 
 const nav = document.querySelector("#nav");
 const view = document.querySelector("#view");

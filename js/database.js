@@ -10,9 +10,17 @@ function openDatabase() {
            if (event.oldVersion < 3) request.result.createObjectStore("capsules", { keyPath: "id" });
          };
          request.onerror = () => reject(request.error);
-         request.onblocked = () => reject(new Error("Close the other Elsewhen tabs and reload."));
+         let blocked = false;
+         request.onblocked = () => {
+           blocked = true;
+           reject(new Error("Close the other Elsewhen tabs and reload."));
+         };
          request.onsuccess = () => {
            const database = request.result;
+           if (blocked) {
+             database.close();
+             return;
+           }
            database.onversionchange = () => {
              database.close();
              connection = undefined;
